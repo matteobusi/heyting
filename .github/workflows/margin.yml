@@ -41,9 +41,10 @@ jobs:
 
       - name: Install margin
         run: |
-          curl -fsSL -o margin "https://github.com/matteobusi/margin/releases/download/$MARGIN_VERSION/margin-linux-x86_64"
-          echo "$MARGIN_SHA256  margin" | sha256sum -c -
-          chmod +x margin && ./margin image-id
+          curl -fsSL -o "$RUNNER_TEMP/margin" "https://github.com/matteobusi/margin/releases/download/$MARGIN_VERSION/margin-linux-x86_64"
+          echo "$MARGIN_SHA256  $RUNNER_TEMP/margin" | sha256sum -c -
+          chmod +x "$RUNNER_TEMP/margin" && echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+          "$RUNNER_TEMP/margin" image-id
 
       - name: Cache lean4export
         id: l4e
@@ -72,16 +73,21 @@ jobs:
 
       - name: Check the environment against its published root
         run: |
-          got="$(./margin env root ~/env.cache | awk '/env_root:/ { print $2 }')"
+          got="$(margin env root ~/env.cache | awk '/env_root:/ { print $2 }')"
           echo "env_root: $got"
           test "$got" = "$ENV_ROOT"
 
       - name: Export the claimed statements
-        run: MARGIN_LEAN4EXPORT=~/lean4export/.lake/build/bin/lean4export ./margin export --project . Heyting statement.ndjson $CLAIMS
+        run: MARGIN_LEAN4EXPORT=~/lean4export/.lake/build/bin/lean4export margin export --project . Heyting statement.ndjson $CLAIMS
 
       - name: Verify the receipt and match it against this commit
         run: |
           # The published trust lists (accepted checkers and environments).
           curl -fsSL -o checkers.json https://matteobusi.github.io/margin/checkers.json
           curl -fsSL -o envs.json https://matteobusi.github.io/margin/envs.json
-          ./margin match --checkers checkers.json --envs envs.json margin/heyting.receipt ~/env.cache statement.ndjson $CLAIMS | tee -a "$GITHUB_STEP_SUMMARY"
+          rc=0
+          margin match --checkers checkers.json --envs envs.json margin/heyting.receipt ~/env.cache statement.ndjson $CLAIMS > match.txt 2>&1 || rc=$?
+          cat match.txt
+          # The full report lists every definition (over the 1 MiB summary limit): summarise.
+          { echo '```'; grep -E -A2 '^(receipt |MATCH|MISMATCH|error)' match.txt | cut -c1-400; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          exit $rc
