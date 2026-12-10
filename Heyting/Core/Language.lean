@@ -9,7 +9,7 @@ import Mathlib.Algebra.Field.Basic
 
 Core abstraction for constraint languages used throughout Heyting.
 
-`Language` packages:
+`ConstraintLanguage` packages:
 - a program syntax type, and
 - a satisfaction relation between witnesses and programs.
 
@@ -26,7 +26,7 @@ A formal constraint language over variables `V` and field `F`.
 `Program` is the syntax of the language, while `satisfies w p` gives its
 semantic validity predicate for witness `w` and program `p`.
 -/
-class Language (V : Type) (F : Type) [Field F] where
+class ConstraintLanguage (V : Type) (F : Type) [Field F] where
   /-- The program type of the language. -/
   Program : Type
 

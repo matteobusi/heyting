@@ -89,8 +89,8 @@ namespace R1CS
       satisfies w { r1cs with publicOutputs := outputs, publicInputs := inputs } ↔
         satisfies w r1cs := Iff.rfl
 
-  /-- R1CS as an instance of the generic `Language` interface. -/
-  instance Language (F : Type) [Field F] : Language VarId F where
+  /-- R1CS as an instance of the generic `ConstraintLanguage` interface. -/
+  instance Language (F : Type) [Field F] : ConstraintLanguage VarId F where
     Program := System F
     satisfies := satisfies
 end R1CS

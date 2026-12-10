@@ -334,7 +334,7 @@ def compileProgram [Field F] : Program F → R1CS.System F
   | .mk body => toR1CS body
 
 /-- Terminal language used by constructive backend artifacts. -/
-instance Language (F : Type) [Field F] : _root_.Language LocalVar F where
+instance Language (F : Type) [Field F] : _root_.ConstraintLanguage LocalVar F where
   Program := Program F
   satisfies := fun w program =>
     match program with

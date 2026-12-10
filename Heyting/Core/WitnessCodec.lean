@@ -22,12 +22,12 @@ namespace WitnessCodec
 
 variable {Vs Vm Vt Fs Fm Ft : Type}
 variable [Field Fs] [Field Fm] [Field Ft]
-variable {S : Language Vs Fs} {M : Language Vm Fm} {T : Language Vt Ft}
+variable {S : ConstraintLanguage Vs Fs} {M : ConstraintLanguage Vm Fm} {T : ConstraintLanguage Vt Ft}
 
 /-- A compiled target program together with its constructive witness mapping
 and pointwise correctness laws. -/
 structure CompilationArtifact
-    (S : Language Vs Fs) (T : Language Vt Ft) (source : S.Program) where
+    (S : ConstraintLanguage Vs Fs) (T : ConstraintLanguage Vt Ft) (source : S.Program) where
   target : T.Program
   forward : Witness Vs Fs → Except String (Witness Vt Ft)
   readback : Witness Vt Ft → Witness Vs Fs

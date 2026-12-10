@@ -1,5 +1,7 @@
 # Heyting
 
+[![Margin certificate](https://github.com/matteobusi/heyting/actions/workflows/margin.yml/badge.svg)](margin/README.md)
+
 Lean 4 + Mathlib compiler from core LLZK fragment to R1CS, with machine-checked
 preservation and reflection across typed dialect pipeline.
 
