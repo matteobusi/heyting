@@ -10,7 +10,7 @@ import Heyting.Core.Module
 
 Structural dialects can change the semantic state carried by a compiler stage:
 object erasure, for example, relates object paths and witness storage to flat
-target variables. `Language` intentionally remains the witness-specialized
+target variables. `ConstraintLanguage` intentionally remains the witness-specialized
 framework used by leaf and backend passes. This file adds the smallest static
 module layer needed around it:
 
@@ -36,15 +36,15 @@ structure ModuleStage (Δ : DialectSet) (n : Nat) (F : Type) where
 
 namespace ModuleStage
 
-/-- A witness-backed module stage, suitable for the existing `Language` API. -/
+/-- A witness-backed module stage, suitable for the existing `ConstraintLanguage` API. -/
 def ofWitness (V : Type) (satisfies : Witness V F → Module Δ n F → Prop) :
     ModuleStage Δ n F where
   State := Witness V F
   satisfies := satisfies
 
-/-- The ordinary `Language` corresponding to a witness-backed module stage. -/
+/-- The ordinary `ConstraintLanguage` corresponding to a witness-backed module stage. -/
 def language (V : Type) (satisfies : Witness V F → Module Δ n F → Prop) :
-    Language V F where
+    ConstraintLanguage V F where
   Program := Module Δ n F
   satisfies := satisfies
 

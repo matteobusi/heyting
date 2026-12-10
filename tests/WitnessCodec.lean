@@ -8,7 +8,7 @@ open WitnessCodec
 
 private instance : Fact (Nat.Prime 17) := ⟨by norm_num⟩
 
-def natLanguage : Language Nat (ZMod 17) where
+def natLanguage : ConstraintLanguage Nat (ZMod 17) where
   Program := Nat
   satisfies w p := w 0 = p
 

@@ -1,0 +1,87 @@
+name: Margin certificate
+
+# Checks that margin/heyting.receipt (a Margin receipt: a STARK proof that a Lean kernel
+# accepted the theorems below over Mathlib v4.28.0) still certifies the theorems as they
+# are stated in this commit. Fails if a claimed statement, or any definition it depends
+# on, changed since the receipt was made: re-prove with `margin build` (see margin/README.md).
+# Proof-only changes keep the badge green; the receipt proves the same statements.
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  MARGIN_VERSION: v0.0.5
+  MARGIN_SHA256: 0ea116fba3b437050241671d9a1f721e2c8fb9535b57494f9ee9f793734b458f
+  ENV_ID: mathlib-8f9d9cf
+  ENV_ROOT: bb878a116f7787b00ad3b56a9ef2b12062db6f155332454b0081829db34b1af0
+  LEAN4EXPORT_REV: df81913eee5519d5a88ae5b0fd701b5298cc29ab
+  CLAIMS: >-
+    Dialect.Pipeline.compiler_guarantee
+    Dialect.Pipeline.proveEntry_sound
+    Dialect.Pipeline.proveEntry_complete
+
+jobs:
+  match:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          submodules: true
+
+      - name: Build the project
+        uses: leanprover/lean-action@v1
+        with:
+          test: false
+          lint: false
+
+      - name: Install margin
+        run: |
+          curl -fsSL -o margin "https://github.com/matteobusi/margin/releases/download/$MARGIN_VERSION/margin-linux-x86_64"
+          echo "$MARGIN_SHA256  margin" | sha256sum -c -
+          chmod +x margin && ./margin image-id
+
+      - name: Cache lean4export
+        id: l4e
+        uses: actions/cache@v4
+        with:
+          path: ~/lean4export
+          key: lean4export-${{ env.LEAN4EXPORT_REV }}-${{ hashFiles('lean-toolchain') }}
+
+      - name: Build lean4export
+        if: steps.l4e.outputs.cache-hit != 'true'
+        run: |
+          git clone -q https://github.com/leanprover/lean4export ~/lean4export
+          cd ~/lean4export && git checkout -q "$LEAN4EXPORT_REV"
+          cp "$GITHUB_WORKSPACE/lean-toolchain" . && lake build
+
+      - name: Cache the environment
+        id: env
+        uses: actions/cache@v4
+        with:
+          path: ~/env.cache
+          key: margin-env-${{ env.ENV_ROOT }}
+
+      - name: Download the environment
+        if: steps.env.outputs.cache-hit != 'true'
+        run: curl -fL -o ~/env.cache "https://github.com/matteobusi/margin/releases/download/$MARGIN_VERSION/$ENV_ID.cache"
+
+      - name: Check the environment against its published root
+        run: |
+          got="$(./margin env root ~/env.cache | awk '/env_root:/ { print $2 }')"
+          echo "env_root: $got"
+          test "$got" = "$ENV_ROOT"
+
+      - name: Export the claimed statements
+        run: MARGIN_LEAN4EXPORT=~/lean4export/.lake/build/bin/lean4export ./margin export --project . Heyting statement.ndjson $CLAIMS
+
+      - name: Verify the receipt and match it against this commit
+        run: |
+          # The published trust lists (accepted checkers and environments).
+          curl -fsSL -o checkers.json https://matteobusi.github.io/margin/checkers.json
+          curl -fsSL -o envs.json https://matteobusi.github.io/margin/envs.json
+          ./margin match --checkers checkers.json --envs envs.json margin/heyting.receipt ~/env.cache statement.ndjson $CLAIMS | tee -a "$GITHUB_STEP_SUMMARY"

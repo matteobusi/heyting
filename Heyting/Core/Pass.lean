@@ -22,7 +22,7 @@ a relation between source and target witnesses.
 class Pass
   {Vs Vt : Type} {Fs Ft : Type}
   [Field Fs] [Field Ft]
-  (S : Language Vs Fs) (T : Language Vt Ft) where
+  (S : ConstraintLanguage Vs Fs) (T : ConstraintLanguage Vt Ft) where
   /-- Compile a source program into a target program. -/
   compile : S.Program → T.Program
   /-- Relate a source witness and a target witness for a given source program. -/
@@ -36,7 +36,7 @@ transported to a related satisfying target witness.
 class PreservingPass
   {Vs Vt : Type} {Fs Ft : Type}
   [Field Fs] [Field Ft]
-  (S : Language Vs Fs) (T : Language Vt Ft)
+  (S : ConstraintLanguage Vs Fs) (T : ConstraintLanguage Vt Ft)
 extends Pass S T where
   /--
   Preservation / completeness: compilation does not add spurious constraints.
@@ -52,7 +52,7 @@ a related satisfying source witness.
 class ReflectingPass
   {Vs Vt : Type} {Fs Ft : Type}
   [Field Fs] [Field Ft]
-  (S : Language Vs Fs) (T : Language Vt Ft)
+  (S : ConstraintLanguage Vs Fs) (T : ConstraintLanguage Vt Ft)
 extends Pass S T where
   /--
   Reflection / soundness: compilation does not lose constraints.
@@ -67,7 +67,7 @@ extends Pass S T where
 class PresReflPass
   {Vs Vt : Type} {Fs Ft : Type}
   [Field Fs] [Field Ft]
-  (S : Language Vs Fs) (T : Language Vt Ft)
+  (S : ConstraintLanguage Vs Fs) (T : ConstraintLanguage Vt Ft)
 extends Pass S T, PreservingPass S T, ReflectingPass S T
 
 /-! ## Composition of ReflectingPass instances -/
@@ -80,7 +80,7 @@ witness establishes the existentially composed relation. -/
 def ReflectingPass.compose
   {Vs Vm Vt : Type} {Fs Fm Ft : Type}
   [Field Fs] [Field Fm] [Field Ft]
-  {S : Language Vs Fs} {M : Language Vm Fm} {T : Language Vt Ft}
+  {S : ConstraintLanguage Vs Fs} {M : ConstraintLanguage Vm Fm} {T : ConstraintLanguage Vt Ft}
   (pass1 : ReflectingPass S M) (pass2 : ReflectingPass M T) :
   ReflectingPass S T where
   compile := pass2.compile ∘ pass1.compile
@@ -106,7 +106,7 @@ retain the intermediate witness to prove the composed relation.
 def PresReflPass.compose
   {Vs Vm Vt : Type} {Fs Fm Ft : Type}
   [Field Fs] [Field Fm] [Field Ft]
-  {S : Language Vs Fs} {M : Language Vm Fm} {T : Language Vt Ft}
+  {S : ConstraintLanguage Vs Fs} {M : ConstraintLanguage Vm Fm} {T : ConstraintLanguage Vt Ft}
   (pass1 : PresReflPass S M) (pass2 : PresReflPass M T) :
   PresReflPass S T where
   compile := pass2.compile ∘ pass1.compile
