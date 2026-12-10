@@ -15,15 +15,24 @@ permissions:
   contents: read
 
 env:
-  MARGIN_VERSION: v0.0.5
-  MARGIN_SHA256: 0ea116fba3b437050241671d9a1f721e2c8fb9535b57494f9ee9f793734b458f
+  MARGIN_VERSION: v0.0.6
+  MARGIN_SHA256: a08c495ebdcde3b69f6eff7dd2063a0d3a5da017f4f1c5f6093f3fdae49bfdfa
   ENV_ID: mathlib-8f9d9cf
+  # The release that carries the environment cache.
+  ENV_RELEASE: v0.0.5
   ENV_ROOT: bb878a116f7787b00ad3b56a9ef2b12062db6f155332454b0081829db34b1af0
   LEAN4EXPORT_REV: df81913eee5519d5a88ae5b0fd701b5298cc29ab
+  # Every theorem in Heyting/Guarantees.lean.
   CLAIMS: >-
-    Dialect.Pipeline.compiler_guarantee
+    Dialect.Pipeline.target_statementVars_nodup
+    Dialect.Pipeline.generateSourceWitness_eq_ok
+    Dialect.Pipeline.generateSourceWitness_inputs
+    Dialect.Pipeline.generated_complete
     Dialect.Pipeline.proveEntry_sound
     Dialect.Pipeline.proveEntry_complete
+    Dialect.Pipeline.determines_iff
+    Dialect.Pipeline.inputs_determine_objects_iff
+    Dialect.Pipeline.compiler_guarantee
 
 jobs:
   match:
@@ -69,7 +78,7 @@ jobs:
 
       - name: Download the environment
         if: steps.env.outputs.cache-hit != 'true'
-        run: curl -fL -o ~/env.cache "https://github.com/matteobusi/margin/releases/download/$MARGIN_VERSION/$ENV_ID.cache"
+        run: curl -fL -o ~/env.cache "https://github.com/matteobusi/margin/releases/download/$ENV_RELEASE/$ENV_ID.cache"
 
       - name: Check the environment against its published root
         run: |
